@@ -1,4 +1,8 @@
-import { Injectable, ConflictException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { MailService } from '../mail/mail.service';
 
@@ -29,7 +33,10 @@ export class SubscriberService {
       const mailResult = await this.mailService.sendWelcomeEmail(email);
 
       if (!mailResult.success) {
-        console.warn('Mail sending failed but user was registered:', mailResult.error);
+        console.warn(
+          'Mail sending failed but user was registered:',
+          mailResult.error,
+        );
       }
 
       return {

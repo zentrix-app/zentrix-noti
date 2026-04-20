@@ -31,7 +31,10 @@ export class MailService {
       return { success: true, data };
     } catch (err) {
       console.error('Mail Service Error:', err);
-      return { success: false, error: err.message };
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : String(err),
+      };
     }
   }
 }
