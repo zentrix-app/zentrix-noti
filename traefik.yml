@@ -1,0 +1,14 @@
+# Traefik dynamic configuration for notification server
+http:
+  services:
+    noti-server:
+      loadBalancer:
+        servers:
+          - url: "http://noti-server:3001"
+
+  routers:
+    noti-server:
+      rule: "Host(`noti-api.localhost`)"
+      service: noti-server
+      entryPoints:
+        - web
