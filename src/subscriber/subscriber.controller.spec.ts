@@ -31,7 +31,7 @@ describe('SubscriberController', () => {
       const email = 'test@example.com';
       const expectedResult = {
         message: 'Successfully registered',
-        subscriberId: 1,
+        subscriberId: '550e8400-e29b-41d4-a716-446655440000',
       };
       mockSubscriberService.register.mockResolvedValue(expectedResult);
 

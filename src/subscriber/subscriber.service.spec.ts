@@ -39,12 +39,13 @@ describe('SubscriberService', () => {
   describe('register', () => {
     it('should register a new subscriber successfully', async () => {
       const email = 'test@example.com';
-      mockPrismaService.subscriber.findUnique.mockResolvedValue(null);
-      mockPrismaService.subscriber.create.mockResolvedValue({
-        id: 1,
+      const mockSubscriber = {
+        id: '550e8400-e29b-41d4-a716-446655440000',
         email,
         createdAt: new Date(),
-      });
+      };
+      mockPrismaService.subscriber.findUnique.mockResolvedValue(null);
+      mockPrismaService.subscriber.create.mockResolvedValue(mockSubscriber);
       mockMailService.sendWelcomeEmail.mockResolvedValue({
         success: true,
         data: { id: 'email_123' },
@@ -54,7 +55,7 @@ describe('SubscriberService', () => {
 
       expect(result).toEqual({
         message: 'Successfully registered',
-        subscriberId: 1,
+        subscriberId: mockSubscriber.id,
       });
       expect(mockPrismaService.subscriber.findUnique).toHaveBeenCalledWith({
         where: { email },
@@ -68,7 +69,7 @@ describe('SubscriberService', () => {
     it('should throw ConflictException if email already exists', async () => {
       const email = 'test@example.com';
       mockPrismaService.subscriber.findUnique.mockResolvedValue({
-        id: 1,
+        id: '550e8400-e29b-41d4-a716-446655440000',
         email,
         createdAt: new Date(),
       });
@@ -79,12 +80,13 @@ describe('SubscriberService', () => {
 
     it('should register even if mail sending fails', async () => {
       const email = 'test@example.com';
-      mockPrismaService.subscriber.findUnique.mockResolvedValue(null);
-      mockPrismaService.subscriber.create.mockResolvedValue({
-        id: 1,
+      const mockSubscriber = {
+        id: '550e8400-e29b-41d4-a716-446655440000',
         email,
         createdAt: new Date(),
-      });
+      };
+      mockPrismaService.subscriber.findUnique.mockResolvedValue(null);
+      mockPrismaService.subscriber.create.mockResolvedValue(mockSubscriber);
       mockMailService.sendWelcomeEmail.mockResolvedValue({
         success: false,
         error: 'Failed to send',
@@ -94,7 +96,7 @@ describe('SubscriberService', () => {
 
       expect(result).toEqual({
         message: 'Successfully registered',
-        subscriberId: 1,
+        subscriberId: mockSubscriber.id,
       });
     });
   });
