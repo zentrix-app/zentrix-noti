@@ -2,21 +2,44 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml ./
-RUN npm install -g pnpm && pnpm install
+# Install pnpm
+RUN npm install -g pnpm
 
+# Copy package configuration
+COPY package.json pnpm-lock.yaml ./
+# Copy prisma directory to generate client
+COPY prisma ./prisma/
+
+# Install all dependencies
+RUN pnpm install
+
+# Copy all code and build
 COPY . .
+RUN pnpm prisma generate
 RUN pnpm run build
 
+# Stage 2: Run
 FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml ./
-RUN npm install -g pnpm && pnpm install --frozen-lockfile
+RUN npm install -g pnpm
 
+# Copy package files and prisma schema
+COPY package.json pnpm-lock.yaml ./
+COPY prisma ./prisma/
+
+# Install ONLY production dependencies to reduce image size
+RUN pnpm install --prod --frozen-lockfile
+# Generate prisma client again for the production environment
+RUN pnpm prisma generate
+
+# Copy built files from builder stage
 COPY --from=builder /app/dist ./dist
 
+# Expose port
 EXPOSE 3001
 
-CMD ["pnpm", "run", "start:prod"]
+# Launch command
+CMD ["sh", "-c", "pnpm prisma db push && pnpm run start:prod"]
+

@@ -69,7 +69,9 @@ describe('MailService', () => {
 
     it('should catch and handle exceptions', async () => {
       const to = 'test@example.com';
-      mockResendInstance.emails.send.mockRejectedValue(new Error('Network error'));
+      mockResendInstance.emails.send.mockRejectedValue(
+        new Error('Network error'),
+      );
 
       const result = await service.sendWelcomeEmail(to);
 

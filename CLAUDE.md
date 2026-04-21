@@ -36,7 +36,7 @@ AppModule
 
 ### Key Implementation Details
 
-**PrismaService** (`src/prisma.service.ts`): Uses `@prisma/adapter-pg` with a raw `pg.Pool` instead of the default Prisma connection. The adapter is passed to the PrismaClient constructor. This requires DATABASE_URL environment variable.
+**PrismaService** (`src/prisma.service.ts`): Extends `PrismaClient` directly (not using the pg adapter pattern). Handles connection lifecycle via `OnModuleInit`/`OnModuleDestroy`.
 
 **SubscriberService** (`src/subscriber/subscriber.service.ts`): Orchestrates the registration flow:
 1. Check if email already exists (throws ConflictException if duplicate)
@@ -49,7 +49,7 @@ AppModule
 
 ### Database Schema
 PostgreSQL via Prisma ORM. The `subscribers` table has:
-- `id` (UUID, primary key)
+- `id` (ObjectId string, primary key)
 - `email` (unique string)
 - `status` (enum: PENDING, VERIFIED, UNSUBSCRIBED)
 - `createdAt`, `updatedAt` timestamps

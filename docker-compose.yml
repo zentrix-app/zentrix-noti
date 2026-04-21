@@ -1,16 +1,17 @@
 version: '3.8'
 
 services:
+  # Backend Service
   noti-server:
     build: .
     container_name: noti-server
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - RESEND_API_KEY=${RESEND_API_KEY}
-      - PORT=3001
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
+      - PORT=${PORT:-3001}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
     ports:
-      - "3001:3001"
+      - "${PORT:-3001}:${PORT:-3001}"
     restart: unless-stopped
     networks:
       - web
