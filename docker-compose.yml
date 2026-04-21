@@ -12,6 +12,11 @@ services:
       - NODE_ENV=production
     ports:
       - "${PORT:-5000}:${PORT:-5000}"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.zentrix-noti.rule=Host(`zentrix-noti.duckdns.org`)"
+      - "traefik.http.routers.zentrix-noti.entrypoints=web"
+      - "traefik.http.services.zentrix-noti.loadbalancer.server.port=5000"
     restart: unless-stopped
     networks:
       - web
