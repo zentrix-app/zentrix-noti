@@ -2,6 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import 'dotenv/config';
 
 async function bootstrap() {
@@ -9,7 +11,8 @@ async function bootstrap() {
 
   // Enable CORS with explicit configuration
   app.enableCors({
-    origin: process.env.ALLOWED_ORIGINS?.split(',') || false,
+    origin:
+      process.env.ALLOWED_ORIGINS?.split(',').map((s) => s.trim()) || false,
     credentials: true,
   });
 
@@ -20,6 +23,10 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
+  // Global Interceptors and Filters
+  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   // Swagger documentation
   const config = new DocumentBuilder()

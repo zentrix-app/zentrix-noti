@@ -38,7 +38,7 @@ RUN pnpm prisma generate
 COPY --from=builder /app/dist ./dist
 
 # Expose port
-EXPOSE 3001
+EXPOSE 5000
 
 # Launch command
 CMD ["sh", "-c", "pnpm prisma db push && pnpm run start:prod"]
