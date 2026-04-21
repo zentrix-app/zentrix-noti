@@ -4,7 +4,7 @@ http:
     noti-server:
       loadBalancer:
         servers:
-          - url: "http://noti-server:3001"
+          - url: "http://noti-server:5000"
 
   routers:
     noti-server:

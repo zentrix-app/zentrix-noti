@@ -9,6 +9,7 @@ services:
       - DATABASE_URL=${DATABASE_URL}
       - PORT=${PORT:-5000}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+      - NODE_ENV=production
     ports:
       - "${PORT:-5000}:${PORT:-5000}"
     restart: unless-stopped

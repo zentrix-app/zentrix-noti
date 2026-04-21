@@ -4,13 +4,12 @@
 
 # Zentrix Notification Server
 
-A NestJS notification server with PostgreSQL and Resend email integration. Handles subscriber registration with email notifications.
+A NestJS notification server with MongoDB database. Handles subscriber registration with email storage.
 
 ## Features
 
-- Subscriber registration with email verification flow
-- Transactional email delivery via Resend
-- PostgreSQL database with Prisma ORM
+- Subscriber registration with email storage
+- MongoDB database with Prisma ORM
 - Docker Compose for local development
 - Swagger API documentation at `/api/docs`
 
@@ -19,7 +18,7 @@ A NestJS notification server with PostgreSQL and Resend email integration. Handl
 - Node.js 20+
 - pnpm 10+
 - Docker & Docker Compose (for local database)
-- PostgreSQL (or use the provided docker-compose)
+- MongoDB Atlas connection string (or use the provided docker-compose)
 
 ## Setup
 
@@ -30,9 +29,9 @@ pnpm install
 # Generate Prisma client
 pnpm prisma generate
 
-# Start PostgreSQL via Docker
+# Start MongoDB via Docker
 docker network create web 2>/dev/null || true
-docker-compose up -d postgres
+docker-compose up -d mongodb
 
 # Run migrations
 pnpm prisma migrate dev
@@ -44,9 +43,8 @@ pnpm run start:dev
 ## Environment Variables
 
 ```bash
-DATABASE_URL=postgresql://user:password@localhost:5432/noti_server
-RESEND_API_KEY=re_your_api_key_here
-PORT=3001
+DATABASE_URL=mongodb://user:password@localhost:27017/noti_server
+PORT=5000
 ALLOWED_ORIGINS=http://localhost:3000
 ```
 
@@ -70,7 +68,7 @@ pnpm prisma migrate  # Apply database migrations
 ## Docker
 
 ```bash
-# Start all services
+# Start all services (MongoDB + noti-server)
 docker network create web 2>/dev/null || true
 docker-compose up -d
 
