@@ -36,11 +36,7 @@ NODE_ENV=production
 ```
 
 ### Bước 3: Tạo Docker Network
-Dự án sử dụng mạng riêng biệt `zentrix-noti` để giao tiếp với Traefik. Hãy tạo nó trước khi chạy compose:
-
-```bash
-docker network create zentrix-noti
-```
+Dự án sử dụng mạng riêng biệt `zentrix-noti` để giao tiếp với Traefik.
 
 ## 3. Khởi chạy Dự án
 

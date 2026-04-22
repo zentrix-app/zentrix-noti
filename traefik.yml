@@ -1,14 +1,14 @@
 # Traefik dynamic configuration for notification server
 http:
   services:
-    noti-server:
+    zentrix-noti:
       loadBalancer:
         servers:
-          - url: "http://noti-server:5000"
+          - url: "http://zentrix-noti:5000"
 
   routers:
-    noti-server:
+    zentrix-noti:
       rule: "Host(`noti-api.localhost`)"
-      service: noti-server
+      service: zentrix-noti
       entryPoints:
         - web
