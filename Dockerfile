@@ -30,9 +30,10 @@ RUN npm install -g pnpm
 COPY package.json pnpm-lock.yaml ./
 COPY prisma ./prisma/
 
-# Install ONLY production dependencies to reduce image size
-RUN pnpm install --prod --frozen-lockfile
-# Generate prisma client again for the production environment
+# Install production deps AND prisma (needed for db push at runtime)
+RUN pnpm install --prod --frozen-lockfile && pnpm add prisma
+
+# Generate Prisma client in stage-2
 RUN pnpm prisma generate
 
 # Copy built files from builder stage
@@ -42,5 +43,5 @@ COPY --from=builder /app/dist ./dist
 EXPOSE 5000
 
 # Launch command
-CMD ["sh", "-c", "pnpm prisma db push && pnpm run start:prod"]
+CMD ["sh", "-c", "pnpm prisma db push --skip-generate 2>&1 || true; pnpm run start:prod"]
 

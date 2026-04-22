@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   merge-forward:
-    if: github.repository == 'zentrix-app/noti-server'
+    if: github.repository == 'zentrix-app/zentrix-noti'    
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
