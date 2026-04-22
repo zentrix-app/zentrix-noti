@@ -19,6 +19,7 @@ services:
       - "traefik.http.routers.zentrix-noti.entrypoints=web,websecure"
       - "traefik.http.routers.zentrix-noti.tls=true"
       - "traefik.http.routers.zentrix-noti.tls.certresolver=acme"
+      - "traefik.http.routers.zentrix-noti.service=zentrix-noti"
       - "traefik.http.services.zentrix-noti.loadbalancer.server.port=5000"
       - "traefik.docker.network=global-proxy"
     restart: unless-stopped
