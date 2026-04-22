@@ -15,12 +15,10 @@ services:
       - "${PORT:-5000}:${PORT:-5000}"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.zentrix-noti.rule=Host(`zentrix-noti.duckdns.org`)"
-      - "traefik.http.routers.zentrix-noti.entrypoints=web,websecure"
-      - "traefik.http.routers.zentrix-noti.tls=true"
-      - "traefik.http.routers.zentrix-noti.tls.certresolver=acme"
-      - "traefik.http.routers.zentrix-noti.service=zentrix-noti"
-      - "traefik.http.services.zentrix-noti.loadbalancer.server.port=5000"
+      - "traefik.http.routers.zentrix-noti-router.rule=Host(`zentrix-noti.duckdns.org`)"
+      - "traefik.http.routers.zentrix-noti-router.tls=true"
+      - "traefik.http.routers.zentrix-noti-router.tls.certresolver=acme"
+      - "traefik.http.services.zentrix-noti-service.loadbalancer.server.port=5000"
       - "traefik.docker.network=global-proxy"
     restart: unless-stopped
     networks:
