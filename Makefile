@@ -2,7 +2,7 @@
 
 # Local Development
 dev-up:
-	docker network create zentrix-noti 2>/dev/null || true
+	docker network create global-proxy 2>/dev/null || true
 	docker-compose up -d mongodb
 
 dev-down:
@@ -10,7 +10,7 @@ dev-down:
 
 # Production / VPS
 prod-up:
-	docker network create zentrix-noti 2>/dev/null || true
+	docker network create global-proxy 2>/dev/null || true
 	docker compose up -d --build noti
 
 prod-down:
