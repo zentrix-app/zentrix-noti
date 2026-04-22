@@ -1,8 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SubscriberService } from './subscriber.service';
 import { PrismaService } from '../prisma.service';
-import { MailService } from '../mail/mail.service';
-import { ConflictException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 describe('SubscriberService', () => {
   let service: SubscriberService;
@@ -14,16 +13,11 @@ describe('SubscriberService', () => {
     },
   };
 
-  const mockMailService = {
-    sendWelcomeEmail: jest.fn(),
-  };
-
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SubscriberService,
         { provide: PrismaService, useValue: mockPrismaService },
-        { provide: MailService, useValue: mockMailService },
       ],
     }).compile();
 
@@ -39,63 +33,35 @@ describe('SubscriberService', () => {
   describe('register', () => {
     it('should register a new subscriber successfully', async () => {
       const email = 'test@example.com';
-      mockPrismaService.subscriber.findUnique.mockResolvedValue(null);
-      mockPrismaService.subscriber.create.mockResolvedValue({
-        id: 1,
+      const mockSubscriber = {
+        id: '550e8400-e29b-41d4-a716-446655440000',
         email,
         createdAt: new Date(),
-      });
-      mockMailService.sendWelcomeEmail.mockResolvedValue({
-        success: true,
-        data: { id: 'email_123' },
-      });
+      };
+      mockPrismaService.subscriber.create.mockResolvedValue(mockSubscriber);
 
       const result = await service.register(email);
 
       expect(result).toEqual({
         message: 'Successfully registered',
-        subscriberId: 1,
-      });
-      expect(mockPrismaService.subscriber.findUnique).toHaveBeenCalledWith({
-        where: { email },
+        subscriberId: mockSubscriber.id,
       });
       expect(mockPrismaService.subscriber.create).toHaveBeenCalledWith({
         data: { email },
       });
-      expect(mockMailService.sendWelcomeEmail).toHaveBeenCalledWith(email);
     });
 
-    it('should throw ConflictException if email already exists', async () => {
+    it('should throw error if email already exists (handled by database)', async () => {
       const email = 'test@example.com';
-      mockPrismaService.subscriber.findUnique.mockResolvedValue({
-        id: 1,
-        email,
-        createdAt: new Date(),
-      });
+      const prismaError = new Prisma.PrismaClientKnownRequestError(
+        'Unique constraint failed',
+        { code: 'P2002', clientVersion: '0.0.1' },
+      );
+      mockPrismaService.subscriber.create.mockRejectedValue(prismaError);
 
-      await expect(service.register(email)).rejects.toThrow(ConflictException);
-      expect(mockPrismaService.subscriber.create).not.toHaveBeenCalled();
-    });
-
-    it('should register even if mail sending fails', async () => {
-      const email = 'test@example.com';
-      mockPrismaService.subscriber.findUnique.mockResolvedValue(null);
-      mockPrismaService.subscriber.create.mockResolvedValue({
-        id: 1,
-        email,
-        createdAt: new Date(),
-      });
-      mockMailService.sendWelcomeEmail.mockResolvedValue({
-        success: false,
-        error: 'Failed to send',
-      });
-
-      const result = await service.register(email);
-
-      expect(result).toEqual({
-        message: 'Successfully registered',
-        subscriberId: 1,
-      });
+      await expect(service.register(email)).rejects.toThrow(
+        Prisma.PrismaClientKnownRequestError,
+      );
     });
   });
 });
