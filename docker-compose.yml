@@ -18,7 +18,7 @@ services:
       - "traefik.http.routers.zentrix-noti.rule=Host(`zentrix-noti.duckdns.org`)"
       - "traefik.http.routers.zentrix-noti.entrypoints=web,websecure"
       - "traefik.http.routers.zentrix-noti.tls=true"
-      - "traefik.http.routers.zentrix-noti.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.zentrix-noti.tls.certresolver=acme"
       - "traefik.http.services.zentrix-noti.loadbalancer.server.port=5000"
       - "traefik.docker.network=zentrix-noti"
     restart: unless-stopped
