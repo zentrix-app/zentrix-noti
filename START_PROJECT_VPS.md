@@ -35,8 +35,8 @@ ALLOWED_ORIGINS="https://zentrix.app,https://admin.zentrix.app"
 NODE_ENV=production
 ```
 
-### Bước 3: Tạo Docker Network
-Dự án sử dụng mạng riêng biệt `zentrix-noti` để giao tiếp với Traefik.
+### Bước 3: Đảm bảo mạng chung tồn tại
+Dự án sử dụng mạng chung `global-proxy` để giao tiếp với Traefik.
 
 ## 3. Khởi chạy Dự án
 
