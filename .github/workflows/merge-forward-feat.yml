@@ -70,18 +70,19 @@ jobs:
               FAILURE_LINES+="- \`feat/${BRANCH#feat/}\` → merge conflict"$'\n'
               FAILED_BRANCHES+=("$BRANCH")
               git merge --abort || true
+              git status --short || true
               continue
             fi
 
             # Check if there's anything new to push
-            if git diff --quiet "origin/$BRANCH"; then
+            if ! git log "origin/$BRANCH"..HEAD --quiet 2>/dev/null; then
               echo "$BRANCH is already up to date with main."
               SUCCEEDED_BRANCHES+=("$BRANCH")
               continue
             fi
 
             # Install deps and validate
-            pnpm install --frozen-lockfile
+            pnpm install
 
             if ! pnpm lint > "lint-${BRANCH//\//-}.log" 2>&1; then
               echo "::warning::Lint check failed for $BRANCH"
@@ -126,7 +127,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Upload failure logs
-        if: steps.merge.outputs.failed != ''
+        if: steps.merge.outputs.failures != ''
         uses: actions/upload-artifact@v4
         with:
           name: merge-forward-logs-${{ github.run_number }}
@@ -139,7 +140,7 @@ jobs:
           retention-days: 7
 
       - name: Open issue for failed merges
-        if: steps.merge.outputs.failed != ''
+        if: steps.merge.outputs.failures != ''
         uses: actions/github-script@v7
         with:
           script: |
