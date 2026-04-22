@@ -7,7 +7,7 @@ http:
           - url: "http://zentrix-noti:5000"
 
   routers:
-    zentrix-noti:
+    zentrix-noti-local:
       rule: "Host(`noti-api.localhost`)"
       service: zentrix-noti
       entryPoints:
