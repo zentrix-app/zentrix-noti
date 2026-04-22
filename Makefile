@@ -6,19 +6,19 @@ dev-up:
 	docker-compose up -d mongodb
 
 dev-down:
-	docker-compose down
+	docker compose down
 
 # Production / VPS
 prod-up:
 	docker network create zentrix-noti 2>/dev/null || true
-	docker-compose up -d --build zentrix-noti
+	docker compose up -d --build noti-server
 
 prod-down:
-	docker-compose stop zentrix-noti
+	docker compose stop noti-server
 
 # Utils
 logs:
-	docker-compose logs -f zentrix-noti
+	docker compose logs -f noti-server
 
 prune:
 	docker image prune -f
