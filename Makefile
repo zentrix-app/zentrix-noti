@@ -11,14 +11,14 @@ dev-down:
 # Production / VPS
 prod-up:
 	docker network create zentrix-noti 2>/dev/null || true
-	docker compose up -d --build noti-server
+	docker compose up -d --build noti
 
 prod-down:
-	docker compose stop noti-server
+	docker compose stop noti
 
 # Utils
 logs:
-	docker compose logs -f noti-server
+	docker compose logs -f noti
 
 prune:
 	docker image prune -f

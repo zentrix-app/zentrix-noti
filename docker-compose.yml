@@ -1,10 +1,11 @@
+name: zentrix
 version: '3.8'
 
 services:
   # Backend Service
-  noti-server:
+  noti:
     build: .
-    container_name: noti-server
+    container_name: zentrix-noti
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - PORT=${PORT:-5000}
