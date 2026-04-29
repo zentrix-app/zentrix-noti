@@ -1,7 +1,3 @@
-<p align="center">
-  <a href="https://zentrix.app" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Zentrix Logo" /></a>
-</p>
-
 # Zentrix Notification Server
 
 A NestJS notification server with MongoDB database. Handles subscriber registration with email storage, deployed with Docker and Traefik reverse proxy.
@@ -104,6 +100,7 @@ See [START_PROJECT_VPS.md](./START_PROJECT_VPS.md) for detailed VPS setup instru
 ### Quick Deploy
 
 1. SSH into your VPS and clone the repository:
+
    ```bash
    git clone <repo_url> /home/moltbot/zentrix-noti
    cd /home/moltbot/zentrix-noti
@@ -121,6 +118,7 @@ See [START_PROJECT_VPS.md](./START_PROJECT_VPS.md) for detailed VPS setup instru
 Push to `main` branch to trigger automatic deployment via GitHub Actions.
 
 Required Actions Secrets:
+
 - `VPS_HOST` - VPS IP address or hostname
 - `VPS_USER` - SSH username
 - `VPS_SSH_KEY` - SSH private key
@@ -130,11 +128,11 @@ Required Actions Secrets:
 
 Base URL: `http://zentrix-noti.duckdns.org` (VPS) or `http://localhost:5000` (local)
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/subscribers/register` | POST | Register a new subscriber |
-| `/api/` | GET | Health check |
-| `/api/docs` | GET | Swagger UI documentation |
+| Endpoint                    | Method | Description               |
+| --------------------------- | ------ | ------------------------- |
+| `/api/subscribers/register` | POST   | Register a new subscriber |
+| `/api/`                     | GET    | Health check              |
+| `/api/docs`                 | GET    | Swagger UI documentation  |
 
 ### Register Subscriber
 
@@ -161,10 +159,16 @@ AppModule
 ### Database Schema
 
 MongoDB via Prisma ORM. Collection: `subscribers`
+
 - `id` (ObjectId string, primary key)
 - `email` (unique, normalized lowercase)
 - `status` (enum: PENDING, VERIFIED, UNSUBSCRIBED)
 - `createdAt`, `updatedAt` timestamps
+
+## License
+
+UNLICENSED — Private project
+imestamps
 
 ## License
 
