@@ -1,8 +1,8 @@
 # Zentrix Notification Server
 
-A NestJS notification server with MongoDB database. Handles subscriber registration with email storage, deployed with Docker and Traefik reverse proxy.
+> A NestJS notification server with MongoDB for subscriber registration.
 
-## Features
+### Key Features
 
 - Subscriber registration with email storage
 - MongoDB database with Prisma ORM
@@ -11,14 +11,61 @@ A NestJS notification server with MongoDB database. Handles subscriber registrat
 - GitHub Actions CI/CD for VPS deployment
 - Swagger API documentation at `/api/docs`
 
-## Prerequisites
+### Architecture Overview
 
-- Node.js 20+
-- pnpm 10+
-- Docker & Docker Compose
-- MongoDB Atlas connection string (or local Docker MongoDB)
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────────┐
+│   Client    │────▶│   Traefik   │────▶│  NestJS Backend │
+│  (Browser)  │◀────│  (Reverse   │◀────│   (REST API)    │
+└─────────────┘     │   Proxy)    │     └────────┬────────┘
+                     └─────────────┘              │
+                                        ┌──────────▼──────────┐
+                                        │       MongoDB       │
+                                        │      (Atlas/Docker)  │
+                                        └─────────────────────┘
+```
 
-## Quick Start (Local Development)
+### Tech Stack
+
+| Layer           | Technology                           |
+| --------------- | ------------------------------------ |
+| **Backend**     | NestJS, TypeScript, Prisma ORM       |
+| **Database**    | MongoDB Atlas / Docker MongoDB        |
+| **Proxy**       | Traefik (VPS)                        |
+| **Deployment**  | Docker, Docker Compose, GitHub Actions|
+
+---
+
+## ⚡ Get Running in 2 Minutes (Recommended)
+
+**Prerequisites:** Docker 24.0+ · Docker Compose 2.20+ · Make · Git 2.40+
+
+```bash
+# 1. Clone & configure
+git clone https://github.com/zentrix-app/zentrix-noti-server.git
+cd zentrix-noti-server
+
+# 2. Start everything
+make dev-up
+
+# 3. Open
+http://localhost:5000/api/docs # Swagger API docs
+```
+
+Stop: `make dev-down` | Logs: `make logs`
+
+When you run `make dev-up`, database setup automatically:
+
+1. A MongoDB container starts with a named volume for data persistence.
+2. The NestJS backend waits for MongoDB to be healthy, then runs all pending migrations on startup.
+
+**Services:** mongodb :27017 · backend :5000
+
+---
+
+## 💻 Native Development
+
+Requires: Node 20+ · pnpm 10+ · MongoDB (Atlas or Docker)
 
 ```bash
 # Install dependencies
@@ -36,103 +83,139 @@ pnpm prisma migrate dev
 
 # Start development server
 pnpm run start:dev
-
-# Or run everything with Docker
-docker network create web 2>/dev/null || true
-docker-compose up -d
 ```
 
-## Environment Variables
+Set these environment variables:
 
-```bash
+```env
 DATABASE_URL=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/noti_server?retryWrites=true&w=majority
 PORT=5000
 ALLOWED_ORIGINS=https://zentrix.app,https://admin.zentrix.app
-NODE_ENV=production
+NODE_ENV=development
 ```
 
-## Common Commands
+---
+
+### Database Setup
+
+**Prerequisites:** MongoDB Atlas connection string (or local Docker MongoDB)
+
+**Step 1 — Configure environment:**
 
 ```bash
-# Development
-pnpm run start:dev     # Run with watch mode
-pnpm run start          # Run in development mode
+cp .env.example .env
+```
 
-# Production
-pnpm run build          # Compile TypeScript
-pnpm run start:prod     # Run production build
+Edit `.env` with your MongoDB connection string:
 
-# Code Quality
-pnpm run lint           # Lint with ESLint (auto-fix)
-pnpm run format         # Format with Prettier
+```env
+DATABASE_URL=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/noti_server?retryWrites=true&w=majority
+PORT=5000
+ALLOWED_ORIGINS=https://zentrix.app,https://admin.zentrix.app
+```
 
-# Testing
-pnpm run test           # Run unit tests
-pnpm run test:watch     # Run tests in watch mode
-pnpm run test:e2e       # Run e2e tests
-pnpm run test:cov       # Run tests with coverage
+**Step 2 — Start MongoDB via Docker (local):**
 
-# Database
+```bash
+docker network create web 2>/dev/null || true
+docker-compose up -d mongodb
+```
+
+**Step 3 — Run migrations:**
+
+```bash
+pnpm prisma migrate dev
+```
+
+---
+
+## Database Management
+
+```bash
+# Connect to MongoDB Atlas via CLI
+mongosh "mongodb+srv://<user>:<password>@<cluster>.mongodb.net/noti_server"
+
+# Or connect to local Docker MongoDB
+docker exec -it $(docker-compose ps -q mongodb) mongosh mongodb://localhost:27017/noti_server
+```
+
+### Common Commands (Prisma)
+
+```bash
 pnpm prisma generate    # Generate Prisma client
-pnpm prisma migrate      # Apply database migrations
+pnpm prisma migrate     # Apply database migrations
+pnpm prisma studio     # Open Prisma Studio (GUI)
+pnpm prisma validate    # Validate schema
 ```
 
-## Docker & Makefile
+---
 
-The project uses Docker Compose with a Makefile for easy management:
+## Testing
 
 ```bash
-# Local Development
-make dev-up             # Start MongoDB container
-make dev-down           # Stop all services
-
-# Production (VPS)
-make prod-up            # Build and run server in production mode
-make prod-down          # Stop production server
-make logs               # View server logs (follow mode)
-make prune              # Clean up unused Docker images
+pnpm test          # Unit tests
+pnpm test:cov      # + coverage report
+pnpm test:watch    # Watch mode
+pnpm test:e2e       # End-to-end tests
 ```
 
-## Deployment (VPS)
+### Unit Test Cases Summary
 
-See [START_PROJECT_VPS.md](./START_PROJECT_VPS.md) for detailed VPS setup instructions.
+**subscriber.service.spec.ts**
 
-### Quick Deploy
+- `register` — normalize email to lowercase, create subscriber with PENDING status
+- `register` — throw ConflictException if duplicate email (P2002)
+- `findAll` — return paginated subscribers
+- `findById` — return subscriber by ID or null
+- `updateStatus` — update subscriber status (PENDING → VERIFIED → UNSUBSCRIBED)
 
-1. SSH into your VPS and clone the repository:
+---
 
-   ```bash
-   git clone <repo_url> /home/moltbot/zentrix-noti
-   cd /home/moltbot/zentrix-noti
-   ```
+## Troubleshooting
 
-2. Create `.env` file with your configuration
+| Symptom                                    | Fix                                                               |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| `ECONNREFUSED 127.0.0.1:27017` (MongoDB)   | Run `docker-compose up -d mongodb` or check Docker is running      |
+| `P2002` Unique constraint violation        | Email already registered — check database or use different email   |
+| CORS errors                                | Ensure `ALLOWED_ORIGINS` includes your frontend domain             |
+| Traefik 404                                | Check `docker-compose.yml` labels for correct Traefik rules        |
+| `pnpm: command not found`                  | `npm install -g pnpm`                                             |
+| Migration failed                           | Verify `DATABASE_URL` is correct and MongoDB is reachable         |
+| CI/CD SSH fails                            | Check `~/.ssh/authorized_keys` on VPS; update `VPS_SSH_KEY` in GitHub Secrets |
 
-3. Deploy using Makefile:
-   ```bash
-   make prod-up
-   ```
+---
 
-### Automated Deployment (GitHub Actions)
+## 🚀 Production Deployment (VPS)
 
-Push to `main` branch to trigger automatic deployment via GitHub Actions.
+**1. Prepare VPS** — install Docker, clone repo, create `.env`
 
-Required Actions Secrets:
+**2. GitHub Secrets** → Settings → Secrets and variables → Actions:
 
-- `VPS_HOST` - VPS IP address or hostname
-- `VPS_USER` - SSH username
-- `VPS_SSH_KEY` - SSH private key
-- `VPS_PORT` - SSH port (default: 22)
+| Secret         | Value                                  |
+| -------------- | ------------------------------------ |
+| `VPS_HOST`     | VPS IP address                        |
+| `VPS_USER`     | SSH username (e.g., `ubuntu`)         |
+| `VPS_SSH_KEY`  | Private key contents (`~/.ssh/id_rsa`) |
 
-## API
+**3. Push to `main`** — CI/CD automatically:
+
+1. Run tests
+2. Build Docker image
+3. Push to GHCR
+4. SSH into VPS
+5. Pull image + recreate containers
+
+---
+
+## API Reference
 
 Base URL: `http://zentrix-noti.duckdns.org` (VPS) or `http://localhost:5000` (local)
 
-| Endpoint                    | Method | Description               |
-| --------------------------- | ------ | ------------------------- |
-| `/api/subscribers/register` | POST   | Register a new subscriber |
-| `/api/`                     | GET    | Health check              |
-| `/api/docs`                 | GET    | Swagger UI documentation  |
+| Endpoint                     | Method | Description                      |
+| --------------------------- | ------ | -------------------------------- |
+| `POST /api/subscribers/register` | POST   | Register a new subscriber     |
+| `GET /api/`                 | GET    | Health check                     |
+| `GET /api/docs`             | GET    | Swagger UI documentation         |
 
 ### Register Subscriber
 
@@ -142,18 +225,59 @@ curl -X POST http://localhost:5000/api/subscribers/register \
   -d '{"email": "user@example.com"}'
 ```
 
-## Architecture
+**Response (201 Created):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "67f1a2b3c4d5e6f7a8b9c0d1",
+    "email": "user@example.com",
+    "status": "PENDING",
+    "createdAt": "2026-04-30T00:00:00.000Z",
+    "updatedAt": "2026-04-30T00:00:00.000Z"
+  },
+  "timestamp": "2026-04-30T00:00:00.000Z"
+}
+```
+
+**Duplicate Email (409 Conflict):**
+
+```json
+{
+  "success": false,
+  "statusCode": 409,
+  "message": "Email already registered",
+  "timestamp": "2026-04-30T00:00:00.000Z",
+  "path": "/api/subscribers/register"
+}
+```
+
+---
+
+## Project Structure
 
 ```
-AppModule
-├── PrismaModule (global)     - Database access via PrismaService
-├── Common (global)           - Global filters and interceptors
-│   ├── TransformInterceptor   - Wraps responses in { success, data, timestamp }
-│   ├── AllExceptionsFilter    - Handles all exceptions (P2002 → 409 Conflict)
-│   └── LoggerMiddleware       - Logs HTTP requests
-└── SubscriberModule          - Subscriber registration flow
-    ├── SubscriberController   - POST /subscribers/register
-    └── SubscriberService      - Email normalization and storage
+src/
+├── main.ts                     # Application entry point
+├── app.module.ts               # Root module
+├── prisma.service.ts           # Prisma client wrapper
+├── common/
+│   ├── filters/
+│   │   └── all-exceptions.filter.ts    # Global exception handler
+│   ├── interceptors/
+│   │   └── transform.interceptor.ts   # Response wrapper
+│   └── middleware/
+│       └── logger.middleware.ts        # Request logger
+└── subscriber/
+    ├── subscriber.module.ts
+    ├── subscriber.controller.ts
+    ├── subscriber.service.ts
+    ├── subscriber.service.spec.ts
+    ├── dto/
+    │   └── register-subscriber.dto.ts
+    └── entities/
+        └── subscriber.entity.ts
 ```
 
 ### Database Schema
@@ -165,10 +289,7 @@ MongoDB via Prisma ORM. Collection: `subscribers`
 - `status` (enum: PENDING, VERIFIED, UNSUBSCRIBED)
 - `createdAt`, `updatedAt` timestamps
 
-## License
-
-UNLICENSED — Private project
-imestamps
+---
 
 ## License
 
