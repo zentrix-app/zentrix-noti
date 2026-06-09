@@ -1,4 +1,4 @@
-name: zentrix
+name: zentrix-noti
 version: '3.8'
 
 services:
@@ -7,10 +7,9 @@ services:
     image: ghcr.io/zentrix-app/zentrix-noti:latest
     build: .
     container_name: zentrix-noti
+    env_file:
+      - .env
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - PORT=${PORT:-5000}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
       - NODE_ENV=production
     restart: unless-stopped
     networks:
