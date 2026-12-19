@@ -1,0 +1,32 @@
+name: Scheduled Vulnerability Scan
+
+on:
+  schedule:
+    # Weekly, Mondays at 12:30 UTC.
+    - cron: "30 12 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trivy-fs-scan:
+    name: Trivy Dependency & Config Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Advisory-first weekly drift check for lockfile CVEs and misconfigurations.
+      - name: Run Trivy FS scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,misconfig"
+          severity: "HIGH,CRITICAL"
+          exit-code: "0"
+          format: "table"
