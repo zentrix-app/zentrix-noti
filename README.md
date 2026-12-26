@@ -185,7 +185,6 @@ MongoDB collection `subscribers` defined in [prisma/schema.prisma](prisma/schema
 
 - `.github/workflows/deploy.yml`: Build/push GHCR image & deploy to VPS.
 - `.github/workflows/merge-forward-feat.yml`: Automated merge-forward workflow.
-- `.github/workflows/pr-description.yml`: PR description validation/automation.
 
 ---
 
