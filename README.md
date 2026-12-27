@@ -1,23 +1,10 @@
-# Zentrix Notification Server (`zentrix-noti`)
+# Zentrix Notification Service
 
-> NestJS service with Prisma ORM & MongoDB for waitlist/subscriber registration in the Zentrix ecosystem.
+NestJS service that stores waitlist subscribers in MongoDB through Prisma and exposes the registration API used by `zentrix-landingpage`.
 
----
+## Flows
 
-## Key Features
-
-- Email subscriber registration with validation (`class-validator`), normalization (lowercase + trim), and duplicate detection (`P2002` → `409 Conflict`).
-- Standardized response wrapping (`TransformInterceptor`) and global error handling (`AllExceptionsFilter`).
-- MongoDB persistence via Prisma ORM (`subscribers` collection).
-- Swagger API documentation at `/api/docs`.
-- Health check endpoint at `GET /api/`.
-- Docker Compose deployment connected to Nginx Proxy Manager (`npm_network`) via GHCR image (`ghcr.io/zentrix-app/zentrix-noti:latest`).
-
----
-
-## Architecture & Flow
-
-### 1. Deployment & Integration Architecture
+### Integration
 
 ```mermaid
 flowchart LR
@@ -28,7 +15,7 @@ flowchart LR
     Prisma --> Mongo[("MongoDB\n(collection: subscribers)")]
 ```
 
-### 2. Subscriber Registration Lifecycle
+### Subscriber registration
 
 ```mermaid
 sequenceDiagram
@@ -59,171 +46,37 @@ sequenceDiagram
     end
 ```
 
----
+## Local development
 
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Backend** | NestJS 11, TypeScript 5.7, Express |
-| **Validation & Docs** | `class-validator`, `class-transformer`, `@nestjs/swagger` |
-| **Database & ORM** | MongoDB, Prisma ORM 6 |
-| **Deployment** | Docker Compose (`npm_network`), GHCR, GitHub Actions |
-
----
-
-## Getting Started
-
-**Prerequisites:** Node.js 20+, `pnpm`, and a reachable MongoDB instance (Atlas or local Docker).
+Requires Node.js 20+, pnpm, and reachable MongoDB. Configure `.env` with `DATABASE_URL`, `PORT` (default `5000`), and `ALLOWED_ORIGINS` (comma-separated caller origins), then:
 
 ```bash
-# 1. Install dependencies
 pnpm install
-
-# 2. Configure environment variables (.env)
-DATABASE_URL=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/noti_server?retryWrites=true&w=majority
-PORT=5000
-ALLOWED_ORIGINS=https://zentrix.cash
-NODE_ENV=development
-
-# 3. Generate Prisma client & push schema
 pnpm prisma generate
 pnpm prisma db push
-
-# 4. Run development server (watch mode)
 pnpm dev
 ```
 
-Once running:
-- **Health check:** `http://localhost:5000/api/`
-- **Swagger UI:** `http://localhost:5000/api/docs`
+Health check: `GET http://localhost:5000/api/`. Swagger: `http://localhost:5000/api/docs`.
 
-### Docker Compose (Production / VPS)
+## API
 
-`docker-compose.yml` runs the prebuilt GHCR image (`ghcr.io/zentrix-app/zentrix-noti:latest`) on the external `npm_network` (expects `.env` in the same directory and an external MongoDB via `DATABASE_URL`):
-
-```bash
-docker network create npm_network 2>/dev/null || true
-docker compose up -d
-docker compose logs -f noti
-```
-
----
-
-## API Reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/` | Health check (`{ status, database }`) |
-| `POST` | `/api/subscribers/register` | Register a new subscriber email (`PENDING`) |
-| `GET` | `/api/docs` | Swagger UI documentation |
-
-### `POST /api/subscribers/register`
+`POST /api/subscribers/register` accepts `{ "email": "user@example.com" }`. Valid email is trimmed and lowercased; a new subscriber returns `201`, and a duplicate returns `409`.
 
 ```bash
 curl -X POST http://localhost:5000/api/subscribers/register \
   -H "Content-Type: application/json" \
-  -d '{"email": "user@example.com"}'
+  -d '{"email":"user@example.com"}'
 ```
 
-**Success (`201 Created`):**
+## Deployment
 
-```json
-{
-  "success": true,
-  "data": {
-    "message": "Successfully registered",
-    "subscriberId": "67f1a2b3c4d5e6f7a8b9c0d1"
-  },
-  "timestamp": "2026-04-30T00:00:00.000Z"
-}
+The [Docker Compose configuration](docker-compose.yml) runs `ghcr.io/zentrix-app/zentrix-noti:latest` on the external `npm_network` and expects `.env` alongside the compose file, including the MongoDB `DATABASE_URL`.
+
+```bash
+docker network create npm_network
+docker compose up -d
+docker compose logs -f noti
 ```
 
-**Duplicate Email (`409 Conflict`):**
-
-```json
-{
-  "success": false,
-  "statusCode": 409,
-  "message": "Email already registered",
-  "timestamp": "2026-04-30T00:00:00.000Z",
-  "path": "/api/subscribers/register"
-}
-```
-
----
-
-## Database Schema
-
-MongoDB collection `subscribers` defined in [prisma/schema.prisma](prisma/schema.prisma):
-
-- `id` (`String`, `@db.ObjectId`, primary key)
-- `email` (`String`, `@unique`, normalized lowercase)
-- `status` (`SubscriberStatus`: `PENDING` | `VERIFIED` | `UNSUBSCRIBED`, default `PENDING`)
-- `createdAt`, `updatedAt` (`DateTime`)
-
----
-
-## Available Scripts
-
-| Command | Description |
-|---|---|
-| `pnpm dev` | Start NestJS server in watch mode (`nest start --watch`) |
-| `pnpm build` | Compile production build (`dist/`) |
-| `pnpm start:prod` | Run compiled production server (`node dist/main`) |
-| `pnpm start:debug` | Start in debug watch mode |
-| `pnpm lint` | Run ESLint with auto-fix |
-| `pnpm format` | Format `src/` and `test/` with Prettier |
-| `pnpm test` | Run Jest unit tests |
-| `pnpm test:watch` | Run Jest in watch mode |
-| `pnpm test:cov` | Run Jest with coverage report |
-| `pnpm test:e2e` | Run end-to-end tests (`test/jest-e2e.json`) |
-
----
-
-## CI/CD Workflows
-
-- `.github/workflows/deploy.yml`: Build/push GHCR image & deploy to VPS.
-- `.github/workflows/merge-forward-feat.yml`: Automated merge-forward workflow.
-
----
-
-## Project Structure
-
-```text
-prisma/
-└── schema.prisma                     # MongoDB Subscriber model & enum
-src/
-├── main.ts                           # Bootstrap, /api prefix, CORS, ValidationPipe, Swagger
-├── app.module.ts                     # Root module
-├── app.controller.ts / app.service.ts # Health endpoint (GET /api/)
-├── prisma.module.ts / prisma.service.ts # Prisma client lifecycle
-├── common/
-│   ├── filters/all-exceptions.filter.ts  # Global error filter (incl. Prisma P2002 -> 409)
-│   ├── interceptors/transform.interceptor.ts # Standard { success, data, timestamp } wrapper
-│   └── middleware/                   # Request logger middleware
-└── subscriber/
-    ├── subscriber.module.ts
-    ├── subscriber.controller.ts      # POST /api/subscribers/register
-    ├── subscriber.service.ts         # Email normalization & Prisma create
-    ├── subscriber.service.spec.ts    # Unit tests
-    └── dto/                          # RegisterSubscriberDto
-test/                                 # E2E tests
-```
-
----
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| Connection refused to MongoDB | Verify `DATABASE_URL` in `.env` and network access to your MongoDB host |
-| `409 Conflict` (`P2002`) | Email already registered in `subscribers` collection |
-| CORS errors | Add the caller origin (e.g. `https://zentrix.cash`) to `ALLOWED_ORIGINS` |
-| Docker network `npm_network` not found | Run `docker network create npm_network` before `docker compose up -d` |
-
----
-
-## License
-
-UNLICENSED — Private project
+The subscriber model and unique email constraint are defined in [`prisma/schema.prisma`](prisma/schema.prisma). CI deployment is configured in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
